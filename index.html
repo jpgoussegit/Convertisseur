@@ -529,7 +529,12 @@ function doSearch(val) {
     noRes.classList.remove('show');
     return;
   }
-  const found = data.find(([frac]) => normalize(frac).includes(q) || normalize(frac) === q + '"');
+  // Try exact match first (with or without ")
+  let found = data.find(([frac]) => normalize(frac) === q || normalize(frac) === q + '"');
+  // If no exact match, try starts-with
+  if (!found) found = data.find(([frac]) => normalize(frac).startsWith(q + '/') || normalize(frac).startsWith(q + '"'));
+  // Fallback: contains
+  if (!found) found = data.find(([frac]) => normalize(frac).includes(q));
   if (found) {
     showResult(...found);
     noRes.classList.remove('show');
